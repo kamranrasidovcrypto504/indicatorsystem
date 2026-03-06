@@ -61,7 +61,14 @@ def analyze_markets():
     print("Market analizi başlıyor (Heikin Ashi Modeli)...")
     try:
         markets = exchange.load_markets()
-        symbols = [s for s in markets.keys() if s.endswith(':USDT') and markets[s]['active']]
+        
+        # SADECE USDT.P (Sürekli Vadeli / Perpetual) coinleri filtreler
+        symbols = [
+            s for s in markets.keys() 
+            if markets[s].get('active') == True 
+            and markets[s].get('type') == 'swap'  # Sadece Sürekli Vadeli (Perpetual)
+            and markets[s].get('quote') == 'USDT' # Sadece USDT pariteleri
+        ]
         
         for symbol in symbols:
             time.sleep(0.5)
@@ -176,4 +183,5 @@ if __name__ == '__main__':
     bot_thread.daemon = True
     bot_thread.start()
     port = int(os.environ.get('PORT', 10000))
+
     app.run(host='0.0.0.0', port=port)
